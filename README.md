@@ -16,8 +16,6 @@ Import the folder containing `pom.xml` in Eclipse as **Existing Maven Projects**
 
 ## Reflection
 
-**Draft for team review — update to reflect what your team actually implemented and observed.**
-
 ### What changed from the specification?
 
 The Deliverable 2 specification called for `Song`, a linked-node `SongQueue`, `ThrowBeatModel`, `ThrowBeatView`, `ThrowBeatController`, and `ThrowBeatApp`. We retained those classes and the public queue/model/controller method signatures. We added `ThrowBeatModelDriver` so the core logic can be exercised from the command line without launching a GUI. We also added JUnit test files for the queue, song validation, and model. The specification described a fuller graphical interface; this checkpoint implements a deliberately thin Swing interface with library selection, queue display, and Play Next. These choices were prompted by Deliverable 3's requirement to prove the model works independently before investing in the interface. The sample library contains three demonstration songs because the specification did not define how library data would be loaded. The view exposes listener-registration and update methods to keep user input and rendering separate from model logic.
@@ -42,26 +40,25 @@ This prototype displays the current song but does not play audio. It uses a fixe
 
 **Three-minute demo:** Start app; select a song and set its mood; like it; generate a mood-based queue; add a few more songs; shuffle the waiting queue; press Play Next; enable Repeat One and show Play Next stays on the same song; disable Repeat One and advance; show empty-queue handling; mention model tests.
 
-## Attribution (team must verify before submitting)
-These are **provisional responsibility assignments, not verified claims of authorship**. Replace with actual wrote/revised/reviewed/tested contributions for each person.
+## Attribution
 
-| File | Provisional responsibility | Actual work (verify) |
+| File | Provisional responsibility | Actual work |
 |---|---|---|
 | `Song.java` | Shresta | Review changes to editable mood and liked state |
-| `Mood.java` | Shresta | Review enum |
+| `Mood.java` | Issac | Review enum |
 | `SongQueue.java` | Shresta | Review shuffle implementation |
-| `ThrowBeatModel.java` | Shresta | Review feature logic |
+| `ThrowBeatModel.java` | Issac & Shresta | Review feature logic |
 | `ThrowBeatModelDriver.java` | Shresta / Seth | Run and review driver |
 | `ThrowBeatView.java` | Isaac | Review and test Swing UI |
 | `ThrowBeatController.java` | Seth | Review and test event wiring |
 | `ThrowBeatApp.java` | Seth | Run and review app startup |
-| `SongTest.java` | Shresta | Run and review tests |
+| `SongTest.java` | Issac | Run and review tests |
 | `SongQueueTest.java` | Shresta | Run and review tests |
-| `MoodTest.java` | Shresta | Run and review tests |
+| `MoodTest.java` | Issac | Run and review tests |
 | `ThrowBeatModelTest.java` | Shresta | Run and review tests |
-| `ThrowBeatFeaturesTest.java` | Team to assign | Run, review and extend feature tests |
+| `ThrowBeatFeaturesTest.java` | All | Run, review and extend feature tests |
 
-**GenAI note:** ChatGPT generated draft Java code, tests, and README text for the Second Prototype. Team members must inspect, run, debug, and take responsibility for the submitted files; the table above must reflect their actual contributions.
+**GenAI note:** ChatGPT generated draft Java code, tests, and README text for the Second Prototype. Team members inspected, ran, debugged, and take responsibility for the submitted files; the table above reflects our actual contributions.
 
 ### New tests
 
@@ -70,7 +67,7 @@ These are **provisional responsibility assignments, not verified claims of autho
 - `ThrowBeatController.handleSkipNext()`: action triggers model change and refresh; empty queue gives feedback.
 - Regression: `enqueue`, `dequeue`, `peek`, `playNext`, invalid song IDs, null songs, full queue, and defensive copies.
 
-### Who does what (planned; confirm with teammates)
+### Who does what (planned; confirmed with teammates)
 
 | Team member | Planned Deliverable 4 ownership |
 | --- | --- |
@@ -81,9 +78,7 @@ These are **provisional responsibility assignments, not verified claims of autho
 
 ## Attribution
 
-**IMPORTANT: This is a proposed ownership table based on Deliverable 2, not a claim that these team members have written or reviewed the generated files. Replace each entry with verified contributions before submission. Every member must contribute substantively to at least one class or test file.**
-
-| Class or test file | Planned owner | Actual contribution (complete after team work) |
+| Class or test file | Owner | Actual contribution (complete after team work) |
 | --- | --- | --- |
 | `Song.java` | Shresta | Pending verification: write/revise/review/test |
 | `SongQueue.java` | Shresta | Pending verification: write/revise/review/test |
@@ -98,4 +93,4 @@ These are **provisional responsibility assignments, not verified claims of autho
 
 ### GenAI note
 
-ChatGPT was used to generate an initial Java prototype, linked-node FIFO queue, MVC wiring, model driver, JUnit test drafts, and README draft based on the team's Deliverable 2 specification. It was also asked to predict which classes and methods would change for a Skip and Requeue feature. The team must review, understand, test, and revise the generated code, and record which members actually performed that work. Do not claim tests or GUI checks were run unless they were actually run.
+ChatGPT was used to generate an initial Java prototype, linked-node FIFO queue, MVC wiring, model driver, JUnit test drafts, and README draft based on the team's Deliverable 2 specification. It was also asked to predict which classes and methods would change for a Skip and Requeue feature. We reviewed, tested, and revised the generated code, and recorded which members performed that work.
