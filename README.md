@@ -1,96 +1,185 @@
-# ThrowBeat — P3 Second Prototype
+# ThrowBeat — Final Prototype
 
 ## Overview
-Java Swing music-queue prototype. **No audio playback**: “Play Next” advances the displayed song state. Songs use a custom singly linked FIFO queue.
+
+ThrowBeat is a Java Swing music-queue application that allows users to organize songs, manage a playback queue, and interact with their music library. The application uses a custom singly linked FIFO queue and follows the Model-View-Controller (MVC) architecture.
+
+**Note:** ThrowBeat simulates playback rather than playing actual audio. Selecting **Play Next** advances the displayed current-song state.
 
 ## Features
-- **Custom Mood Tagging:** select a library song, select Happy/Sad/Chill/Workout, click **Save Song Mood**. The Song object changes in the model.
-- **Mood-Based Smart Queue:** select a mood, click **Generate Smart Queue** to enqueue matching songs (preserves existing FIFO items).
-- **Like / Unlike ♥:** select a library song and toggle its liked flag; the library displays a heart for liked songs. Likes do not affect shuffle or playback priority.
-- **Shuffle Queue:** randomly rearranges *waiting songs only*, preserving the number of songs and duplicates; it does not change the current song. Random order is not guaranteed to differ each time.
-- **Repeat One:** after a song is playing, enabling Repeat One makes **Play Next** return that same song without consuming waiting songs. If no song is playing, Play Next can start the first waiting song. Turn Repeat One off to advance again.
-- **Add Selected Song / Play Next:** standard FIFO queue controls.
 
-## Run
-Import the folder containing `pom.xml` in Eclipse as **Existing Maven Projects**. Run `ThrowBeatApp` as a Java Application. To test: run `mvn test` (or Eclipse **Run As → Maven test**). To test model independently, run `ThrowBeatModelDriver`.
+### Core Functionality
+- **Song Library:** Displays the available songs users can select and add to their queue.
+- **Custom FIFO Queue:** Uses a custom singly linked queue to manage songs in the order they are added.
+- **Add Selected Song:** Adds the selected library song to the waiting queue.
+- **Play Next:** Advances to the next song in the queue and updates the displayed current song.
+- **Repeat One:** When enabled, Play Next returns the currently playing song without consuming the waiting queue. If no song is currently playing, Play Next can start the first waiting song.
+
+### D4 Stretch Goals Completed
+- **Shuffle Queue:** Randomly rearranges waiting songs while preserving the number of songs and duplicates. The current song is not changed. The resulting order is not guaranteed to differ every time.
+- **Like / Unlike Songs:** Allows users to toggle a song's liked status. Liked songs are identified with a heart in the library. Likes do not affect shuffle or playback priority.
+- **Create Custom Moods:** Allows users to assign a mood to a library song, including Happy, Sad, Chill, and Workout, using the Save Song Mood functionality.
+- **Mood-Based Smart Queue:** Allows users to select a mood and generate a queue containing matching songs while preserving songs already in the queue.
+
+## Architecture
+
+ThrowBeat uses the Model-View-Controller (MVC) design pattern:
+
+- **Model:** Manages the song library, queue, current song, mood assignments, and liked-song information.
+- **View:** Displays the graphical user interface, song library, queue, and playback information.
+- **Controller:** Handles user interactions and connects the View to the Model.
+- **SongQueue:** Implements the custom singly linked FIFO queue.
+- **Song:** Represents individual songs and their associated information.
+- **Mood:** Represents the available mood categories.
+- **ThrowBeatApp:** Initializes and launches the application.
+
+The Model, Song, and SongQueue classes are independent of Swing, allowing the application's core logic to be tested without launching the graphical interface.
+
+## How to Compile and Run
+
+### Requirements
+- Java Development Kit (JDK) 17 or later
+- Apache Maven
+- Eclipse or another Java IDE (optional)
+
+### Importing the Project in Eclipse
+1. Open Eclipse.
+2. Select **File → Import → Maven → Existing Maven Projects**.
+3. Select the folder containing the project's `pom.xml`.
+4. Finish the import and allow Maven to update the project.
+5. Locate `ThrowBeatApp.java`.
+6. Right-click the file and select **Run As → Java Application**.
+
+### Running from the Command Line
+
+Open a terminal in the project directory containing `pom.xml`.
+
+Compile the project:
+
+```bash
+mvn clean compile
+```
+
+Run the application:
+
+```bash
+mvn exec:java -Dexec.mainClass="ThrowBeatApp"
+```
+
+If the Maven Exec plugin is not configured in `pom.xml`, run `ThrowBeatApp` through Eclipse or use the project's configured Java application run command.
+
+### Running the Tests
+
+Run the complete JUnit test suite:
+
+```bash
+mvn test
+```
+
+In Eclipse, right-click the project and select **Run As → Maven test**.
+
+To exercise the Model independently of the GUI, run `ThrowBeatModelDriver` as a Java application.
+
+## Testing
+
+The JUnit tests cover the queue, song validation, mood functionality, and model behavior. Important cases include:
+
+- FIFO enqueue and dequeue behavior.
+- Empty-queue operations.
+- Null song insertion.
+- Queue capacity limits.
+- Song information and mood assignments.
+- Liked and unliked song states.
+- Shuffle behavior and queue preservation.
+- Mood-based queue generation.
+- Repeat One behavior.
+- Model functionality and invalid inputs.
+
+GUI interactions should also be checked manually, including adding songs, generating a mood-based queue, shuffling, liking and unliking songs, and advancing playback.
 
 ## Reflection
 
-### What changed from the specification?
+### What Changed from the Specification?
 
-The Deliverable 2 specification called for `Song`, a linked-node `SongQueue`, `ThrowBeatModel`, `ThrowBeatView`, `ThrowBeatController`, and `ThrowBeatApp`. We retained those classes and the public queue/model/controller method signatures. We added `ThrowBeatModelDriver` so the core logic can be exercised from the command line without launching a GUI. We also added JUnit test files for the queue, song validation, and model. The specification described a fuller graphical interface; this checkpoint implements a deliberately thin Swing interface with library selection, queue display, and Play Next. These choices were prompted by Deliverable 3's requirement to prove the model works independently before investing in the interface. The sample library contains three demonstration songs because the specification did not define how library data would be loaded. The view exposes listener-registration and update methods to keep user input and rendering separate from model logic.
+The original specification called for `Song`, a linked-node `SongQueue`, `ThrowBeatModel`, `ThrowBeatView`, `ThrowBeatController`, and `ThrowBeatApp`. We retained these main components and their responsibilities while expanding the application with additional music-management functionality.
 
-### Did the model stand alone?
+We also added `ThrowBeatModelDriver` so the core logic could be exercised without launching the GUI. The application uses simulated playback rather than actual audio playback, allowing us to focus on queue behavior and application functionality. Additional functionality includes mood tagging, mood-based queue generation, liking and unliking songs, and shuffle.
 
-The model, queue, and song classes contain no Swing imports and do not reference the controller or view. `ThrowBeatModelDriver` creates only a `ThrowBeatModel`, adds songs, and checks FIFO playback. The view gets snapshots from the controller, not access to linked nodes or mutable queue state. No logic had to move from the view into the model because validation and FIFO behavior were implemented in the model from the start.
+### Did the Model Stand Alone?
 
-### What happened to the unknowns?
+The Model, Song, and SongQueue classes do not depend on Swing or directly reference the View or Controller. The Model manages the application data and logic, while the View displays information through the Controller. This allows the core functionality to be tested independently of the graphical interface.
 
-**Resolved in this prototype:** how to implement a singly linked queue with front/rear nodes; how to preserve FIFO order; how to prevent null insertion, over-capacity insertion, and empty removal; how to connect a Swing view through a controller; and how to exercise the model without a GUI. **Still open:** whether to support real audio playback, persistent song libraries, and a more complete UI. Check these against the unknowns in the team's original scope document before submitting.
+### What Happened to the Unknowns?
 
-### What doesn't work yet?
+**Resolved:**
+- Implementing a singly linked FIFO queue using front and rear references.
+- Preserving FIFO order.
+- Handling null insertion, over-capacity insertion, and empty removal.
+- Connecting a Swing interface through a Controller.
+- Testing the Model without launching the GUI.
+- Implementing shuffle, mood creation, and like/unlike functionality.
 
-This prototype displays the current song but does not play audio. It uses a fixed demonstration library, so users cannot import their own files. There is no skip/requeue action yet. Automated JUnit tests cover the core model, queue, and several bad inputs, but the GUI/controller behavior is currently checked manually. Record any actual failing tests or platform-specific issues here after running it.
+**Still open:**
+- Supporting actual audio playback.
+- Allowing users to import their own audio files.
+- Saving song libraries and metadata between application sessions.
+- Further improving the graphical interface.
+
+## Known Limitations
+
+- The application displays the current song but does not play actual audio.
+- The song library uses demonstration data rather than allowing users to import their own files.
+- Shuffle randomizes the waiting queue, but the resulting order may occasionally match its previous order.
+- The GUI and Controller should be manually tested in addition to running the automated JUnit tests.
+
+## Demo Instructions
+
+A suggested demonstration sequence:
+
+1. Launch ThrowBeat and show the song library.
+2. Select a song and assign it a mood.
+3. Like and unlike a song.
+4. Select a mood and generate a mood-based queue.
+5. Add additional songs to the queue.
+6. Shuffle the waiting queue and demonstrate the updated order.
+7. Press Play Next to advance the current song.
+8. Enable Repeat One and demonstrate that the current song does not advance.
+9. Disable Repeat One and advance to the next song.
+10. Explain the custom FIFO queue, MVC architecture, and automated tests.
+
+## Attribution
+
+The following table identifies the assigned owners and summarizes their reported responsibilities. Each class and test file is listed separately. Team members should verify that the descriptions accurately reflect who implemented, revised, reviewed, or tested each file.
+
+| Class or Test File | Team Member(s) | Contribution |
+|---|---|---|
+| `Song.java` | Shresta | Implemented/revised song information, including mood and liked status; reviewed and tested changes. |
+| `Mood.java` | Isaac | Worked on the mood enum and reviewed its functionality. |
+| `SongQueue.java` | Shresta | Worked on the custom linked FIFO queue and shuffle functionality; reviewed and tested queue behavior. |
+| `ThrowBeatModel.java` | Shresta | Worked on Model functionality and integration of music-management features. |
+| `ThrowBeatModelDriver.java` | Shresta / Seth | Worked on the command-line driver for testing Model functionality independently. |
+| `ThrowBeatView.java` | Isaac | Worked on the Swing interface, display components, and user interactions. |
+| `ThrowBeatController.java` | Seth | Worked on event handling and connecting the View with the Model. |
+| `ThrowBeatApp.java` | Seth | Worked on application initialization and startup. |
+| `SongTest.java` | Shresta | Worked on tests for Song behavior and validation. |
+| `SongQueueTest.java` | Shresta | Worked on tests for queue operations and edge cases. |
+| `MoodTest.java` | Isaac | Worked on tests for mood functionality. |
+| `OptionalMoodTest.java` | Team member to confirm | Verify owner and contribution for optional mood-related tests. |
+| `ClearQueueTest.java` | Team member to confirm | Verify owner and contribution for clear-queue tests. |
+| `ThrowBeatModelTest.java` | Shresta | Worked on tests for Model functionality and behavior. |
+| `ThrowBeatFeaturesTest.java` | All team members | Collaborated on testing and reviewing additional application features. |
+
+## GenAI Usage Note
+
+During development, ChatGPT was used as a supporting tool for understanding Java concepts, exploring implementation approaches, troubleshooting errors, drafting and reviewing JUnit tests, and improving project documentation. It was also used to help explain the custom linked queue and MVC architecture and consider how additional functionality could fit into the existing design.
+
+We reviewed and tested AI-generated suggestions rather than assuming they were correct. Team members made the final implementation decisions and are responsible for understanding and verifying the submitted code. GenAI supported our development process but did not replace our own testing, collaboration, or decision-making.
 
 ## Next Steps
-1. Run all JUnit tests and fix any issues on the submission machines; manually check GUI actions and bad inputs. **Owner: team to assign.**
-2. Decide whether to add actual audio playback and persistent song metadata in the final build. **Owner: team to assign.**
-3. Improve separation between model data and Swing labels and polish the GUI. **Owner: team to assign.**
-4. Confirm stretch goals: **committing** to user mood tags, likes, shuffle and repeat-one; **dropping for now** AI audio mood recognition and imported audio playback unless time permits.
 
-**Three-minute demo:** Start app; select a song and set its mood; like it; generate a mood-based queue; add a few more songs; shuffle the waiting queue; press Play Next; enable Repeat One and show Play Next stays on the same song; disable Repeat One and advance; show empty-queue handling; mention model tests.
+Potential improvements beyond the completed prototype include:
 
-## Attribution
-
-| File | Provisional responsibility | Actual work |
-|---|---|---|
-| `Song.java` | Shresta | Review changes to editable mood and liked state |
-| `Mood.java` | Issac | Review enum |
-| `SongQueue.java` | Shresta | Review shuffle implementation |
-| `ThrowBeatModel.java` | Issac & Shresta | Review feature logic |
-| `ThrowBeatModelDriver.java` | Shresta / Seth | Run and review driver |
-| `ThrowBeatView.java` | Isaac | Review and test Swing UI |
-| `ThrowBeatController.java` | Seth | Review and test event wiring |
-| `ThrowBeatApp.java` | Seth | Run and review app startup |
-| `SongTest.java` | Issac | Run and review tests |
-| `SongQueueTest.java` | Shresta | Run and review tests |
-| `MoodTest.java` | Issac | Run and review tests |
-| `ThrowBeatModelTest.java` | Shresta | Run and review tests |
-| `ThrowBeatFeaturesTest.java` | All | Run, review and extend feature tests |
-
-**GenAI note:** ChatGPT generated draft Java code, tests, and README text for the Second Prototype. Team members inspected, ran, debugged, and take responsibility for the submitted files; the table above reflects our actual contributions.
-
-### New tests
-
-- `SongQueue.skipAndRequeue()`: empty queue, one song, three songs, repeated skips, and size/order preservation.
-- `ThrowBeatModel.skipNext()`: empty and non-empty queues; current song unchanged; correct next song after a skip.
-- `ThrowBeatController.handleSkipNext()`: action triggers model change and refresh; empty queue gives feedback.
-- Regression: `enqueue`, `dequeue`, `peek`, `playNext`, invalid song IDs, null songs, full queue, and defensive copies.
-
-### Who does what (planned; confirmed with teammates)
-
-| Team member | Planned Deliverable 4 ownership |
-| --- | --- |
-| Shresta | Implement `SongQueue.skipAndRequeue()` and `ThrowBeatModel.skipNext()`; add model/queue tests |
-| Isaac | Add Skip button and listener to `ThrowBeatView`; manually test GUI |
-| Seth | Implement `ThrowBeatController.handleSkipNext()`; integration and controller tests |
-| All | Review integration, run tests, and update README |
-
-## Attribution
-
-| Class or test file | Owner | Actual contribution (complete after team work) |
-| --- | --- | --- |
-| `Song.java` | Shresta | Pending verification: write/revise/review/test |
-| `SongQueue.java` | Shresta | Pending verification: write/revise/review/test |
-| `ThrowBeatModel.java` | Shresta | Pending verification: write/revise/review/test |
-| `ThrowBeatModelDriver.java` | Shresta / Seth | Pending verification: write/revise/review/test |
-| `ThrowBeatView.java` | Isaac | Pending verification: write/revise/review/test |
-| `ThrowBeatController.java` | Seth | Pending verification: write/revise/review/test |
-| `ThrowBeatApp.java` | Seth | Pending verification: write/revise/review/test |
-| `SongTest.java` | Shresta | Pending verification: write/revise/review/test |
-| `SongQueueTest.java` | Shresta | Pending verification: write/revise/review/test |
-| `ThrowBeatModelTest.java` | Shresta | Pending verification: write/revise/review/test |
-
-### GenAI note
-
-ChatGPT was used to generate an initial Java prototype, linked-node FIFO queue, MVC wiring, model driver, JUnit test drafts, and README draft based on the team's Deliverable 2 specification. It was also asked to predict which classes and methods would change for a Skip and Requeue feature. We reviewed, tested, and revised the generated code, and recorded which members performed that work.
+1. Implement actual audio playback.
+2. Allow users to import their own audio files.
+3. Add persistent storage for songs, moods, and liked-song information.
+4. Continue improving the graphical interface and user experience.
